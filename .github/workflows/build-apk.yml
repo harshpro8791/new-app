@@ -55,4 +55,19 @@ jobs:
           s = open(p).read()
           for perm in ["android.permission.POST_NOTIFICATIONS", "android.permission.RECEIVE_BOOT_COMPLETED"]:
               if perm not in s:
-                  s
+                  s = s.replace("<application", f'<uses-permission android:name="{perm}" />\n    <application', 1)
+          open(p, "w").write(s)
+          PY
+
+      - name: Build APK
+        working-directory: apk/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: habits-apk
+          path: apk/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
